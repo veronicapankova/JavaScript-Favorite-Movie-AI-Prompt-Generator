@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Favorite Movie</title>
+
+    <script>
+        window.addEventListener("DOMContentLoaded", ()=>{
+            const form = document.getElementById("form");
+            const title = document.getElementById("title");
+            const country = document.getElementById("country");
+            const year = document.getElementById("year");
+            const characters = document.getElementById("characters");
+
+            // collects all the information in object literal.
+            const arrayInfo = {
+                "title":title.value,
+                "country":country.value,
+                "year":year.value,
+                "characters":characters.value
+            }
+
+            // stores the arrayInfo in local storage.
+            if(localStorage && !localStorage.arrayInfo)
+                localStorage.arrayInfo = JSON.stringify(arrayInfo);
+
+            // function for setting cookies.
+            function setCookie(name, value, days){
+                let expires = "";
+                if(days){
+                    let date = new Date();
+                    date.setTime(date.getTime() + days * 24 * 60 * 60 * 1000);
+                    expires = "; expires =" + date.toUTCString();
+                }
+                document.cookie = name + "=" + escape(value) + expires + 
+                "; path=/";
+            }
+
+            // function for getting cookies.
+            function getCookie(name) {
+                let outer = document.cookie.split(/;\s*/);
+                let cookies = {};
+                for (let i = 0; i < outer.length; i++) {
+                    let inner = outer[i].split("=");
+                    cookies[inner[0]] = inner[1];
+                }
+                return cookies[name] ? unescape(cookies[name]) : null;
+            }
+			    
+            // gets cookies.
+            if (getCookie("title")) 
+                title.value = getCookie("title");
+            if (getCookie("country")) 
+                country.value = getCookie("country");
+            if (getCookie("year")) 
+                year.value = getCookie("year");
+            if (getCookie("characters")) 
+                characters.value = getCookie("characters");
+
+            // submission.
+            form.addEventListener("submit", e=>{     
+                e.preventDefault();
+                console.log("submit was pressed");
+                
+                // checkes the year for valid data; otherwise - unblocks the 
+                // message in the body tag.
+                if(year.value < 1895 || year.value > 2025){
+                    window.scrollTo(0,0);
+
+                    const message = document.getElementById("message");                    
+                    console.log("Enter the year between 1895 and 2025!");
+                    message.style.display = "block";                    
+                }
+                else{
+                    // sets cookies. after reloading the webpage, so the data 
+                    // from the last input is still there.
+                    setCookie("title", title.value, 100);
+                    setCookie("country", country.value, 100);
+                    setCookie("year", year.value, 100);
+                    setCookie("characters", characters.value, 100);
+
+                    // id for generated AI prompt.
+                    const AIprompt = document.getElementById("AIprompt");
+
+                    // generates a prompt and prints it at the page (div tag).
+                    const prompt = "Your prompt: Create a poster of \
+                        the movie \"" + title.value + "\" filmed in " + 
+                        country.value + " and released in " + year.value + 
+                        " with the following characters: " + characters.value;
+                    AIprompt.innerText = prompt;
+
+                    console.log(prompt);
+                }
+            });            
+        })
+    </script>
+
+    <style>
+        body {
+            background-image: url('background.png');
+            background-size: cover;
+            background-position: center center;
+            color: rgb(70, 70, 70);
+            font-family: 'Roboto', sans-serif;
+            font-size: 20px;
+            height: 100vh;
+        }
+
+        h1,h2 {
+            color: rgb(77, 71, 57);
+            margin-top: 10px;
+            margin-bottom: 5px;
+            text-align: center;            
+            text-transform: uppercase;
+            text-shadow: 2px 2px 4px rgb(70, 70, 70);
+        }
+        h1{
+            font-size: 36px;
+        }
+        h2{
+            font-size: 26px;
+        }
+
+        form, .generatedPrompt, div {      
+            border-radius: 10px;
+            box-shadow: 0 4px 10px rgb(50, 50, 50);    
+            margin: 15px auto;  
+            max-width: 800px;
+            padding: 10px;
+        }
+        form, .generatedPrompt{
+            background-color: rgba(255, 255, 255, 0.8);
+        }
+        div{
+            background-color: rgb(255, 231, 170);
+        }
+
+        table {
+            border-collapse: collapse;
+            margin: 20px auto;
+            width: 70%;
+        }
+        
+        td {
+            background-color: rgb(255, 231, 170);
+            border: 2px solid rgb(241, 195, 77);
+            padding: 15px;
+            text-align: left;
+        }
+
+        tr:nth-child(even) td {
+            background-color: rgb(249, 219, 143);
+        }
+
+        input, textarea, select {
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgb(90, 90, 90);
+            font-size: 18px;
+            width: 100%;
+        }
+
+        .submit {
+            background-color: rgb(241, 195, 77);
+            border: none;
+            color: #333;
+            font-size: 18px;
+            font-weight: bold;
+            padding: 12px 25px;
+        }
+
+        .submit:hover {
+            background-color: rgb(243, 156, 18);
+            box-shadow: 0 8px 15px rgb(70, 70, 70);
+        }
+
+        .alert {
+            background-color: rgb(242, 222, 222);
+            color: rgb(169, 68, 66);
+            display: none;
+            font-size: 20px;
+            text-align: center;
+        }
+
+        .test:invalid{
+            background-color: rgb(242, 222, 222);
+        }
+    </style>
+</head>
+<body>
+    <form id="form">
+        <h1>Generate the prompt about your favorite movie</h1>
+
+        <table>
+            <tr>
+                <td>Movie Title</td>
+                <td><input type="text" required placeholder="Enter a name of 
+                    the movie" name="title" id="title"></td>
+               
+            </tr>
+
+            <tr>
+                <td>Country</td>
+                <td><select name="country" id="country" required size="3">
+                    <option value="Argentina">Argentina</option>
+                    <option value="Australia">Australia</option>
+                    <option value="Austria">Austria</option>
+                    <option value="Belgium">Belgium</option>
+                    <option value="Brazil">Brazil</option>
+                    <option value="Canada">Canada</option>
+                    <option value="China">China</option>
+                    <option value="Czech Republic">Czech Republic</option>
+                    <option value="Denmark">Denmark</option>
+                    <option value="France">France</option>
+                    <option value="Germany">Germany</option>
+                    <option value="Hungary">Hungary</option>
+                    <option value="India">India</option>
+                    <option value="Ireland">Ireland</option>
+                    <option value="Italy">Italy</option>
+                    <option value="Japan">Japan</option>
+                    <option value="Malaysia">Malaysia</option>
+                    <option value="Mexico">Mexico</option>
+                    <option value="Morocco">Morocco</option>
+                    <option value="Netherlands">Netherlands</option>
+                    <option value="New Zealand">New Zealand</option>
+                    <option value="Norway">Norway</option>
+                    <option value="Poland">Poland</option>
+                    <option value="Russia">Russia</option>
+                    <option value="South Africa">South Africa</option>
+                    <option value="South Korea">South Korea</option>
+                    <option value="Spain">Spain</option>
+                    <option value="Sweden">Sweden</option>
+                    <option value="United Kingdom">United Kingdom</option>
+                    <option value="United States">United States</option>                    
+                </select></td>
+            </tr>
+
+            <tr>
+                <td>Release Year</td>
+                <td><input pattern="\d{4}" class="test" required type="text" 
+                    aria-required="true" name="year" id="year"></td>
+                <br>
+                <div class="alert" id="message">Enter the year between 1895 
+                    and 2025.</div>
+            </tr>
+
+            <tr>
+                <td>Favorite Characters</td>
+                <td><textarea cols="30" rows="5" required placeholder="Enter 
+                    the names of your favorite characters" name="characters" 
+                    id="characters"></textarea></td>
+            </tr>
+        </table>
+
+        <input type="submit" value="Submit" class="submit">
+        
+    </form>
+
+    <section class="generatedPrompt">
+        <h2>Your AI prompt</h2>
+        <div id="AIprompt"></div>
+    </section>
+</body>
+</html>
